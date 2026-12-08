@@ -332,7 +332,7 @@ class DynSys(BaseDyn):
             ValueError: If an invalid timescale is provided.
         """
         if init_cond is not None:
-            assert isinstance(init_cond, np.array), (
+            assert isinstance(init_cond, np.ndarray), (
                 "initial condition must be a numpy array or None"
             )
         np.random.seed(random_seed)
