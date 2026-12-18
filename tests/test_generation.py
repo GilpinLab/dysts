@@ -39,6 +39,9 @@ class TestModels(unittest.TestCase):
         assert sol is not None, "Generated trajectory is None"
         assert sol.shape == (100, 3), "Generated time series has the wrong shape"  # type: ignore
 
+        # Check custom initial condition passes
+        sol = model.make_trajectory(10, init_cond=np.array([2, 2, 2]))
+
     def test_trajectory_noise(self):
         """
         Test generating a trajectory with stochasticity
