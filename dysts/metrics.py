@@ -916,7 +916,8 @@ def hellinger_distance(p, q, axis=0):
         float: The Hellinger distance
     """
     assert np.allclose(1.0, [p.sum(), q.sum()]), "p and q must be normalized"
-    return np.sqrt(1 - np.sum(np.sqrt(p * q), axis=axis))
+    # equal to sqrt(1 - sum(sqrt(p * q))), but cannot become negative due to rounding
+    return np.sqrt(0.5 * np.sum((np.sqrt(p) - np.sqrt(q)) ** 2, axis=axis))
 
 
 def average_hellinger_distance(
