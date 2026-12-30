@@ -10,10 +10,12 @@ import unittest
 import numpy as np
 
 from dysts.metrics import (
+    average_hellinger_distance,
     coefficient_of_variation,
     compute_metrics,
     estimate_kl_divergence,
     geometrical_misalignment,
+    hellinger_distance,
     mae,
     mape,
     marre,
@@ -171,6 +173,31 @@ class TestGeometricalMisalignment(unittest.TestCase):
     def test_geometrical_misalignment_different_trajectories(self):
         kl = geometrical_misalignment(self.y_true, self.y_pred)
         self.assertGreater(kl, 0)
+
+
+class TestHellingerDistance(unittest.TestCase):
+    def test_hellinger_distance_same_distribution(self):
+        # sum(sqrt(p * p)) can round to slightly more than 1
+        for seed in range(50):
+            p = np.random.default_rng(seed).random(100)
+            p /= p.sum()
+            self.assertEqual(hellinger_distance(p, p), 0)
+
+    def test_hellinger_distance_disjoint(self):
+        p = np.array([0.5, 0.5, 0.0, 0.0])
+        q = np.array([0.0, 0.0, 0.25, 0.75])
+        self.assertAlmostEqual(hellinger_distance(p, q), 1)
+
+    def test_hellinger_distance_value(self):
+        p = np.array([0.1, 0.2, 0.3, 0.4])
+        q = np.array([0.4, 0.3, 0.2, 0.1])
+        expected = np.sqrt(1 - np.sum(np.sqrt(p * q)))
+        self.assertAlmostEqual(hellinger_distance(p, q), expected)
+
+    def test_average_hellinger_distance_same_trajectory(self):
+        t = np.linspace(0, 20, 1000)
+        traj = np.stack([np.sin(t), np.cos(2 * t)], axis=1)
+        self.assertEqual(average_hellinger_distance(traj, traj), 0)
 
 
 class TestComputeMetrics(unittest.TestCase):
