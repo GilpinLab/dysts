@@ -1194,7 +1194,9 @@ def mutual_information(x: np.ndarray, y: np.ndarray, bins: int = 64) -> float:
         - Uses a 2D histogram with the given number of bins.
         - sum_{i,j} p_xy[i,j] * log(p_xy[i,j] / (p_x[i]*p_y[j]))
     """
-    pxy, _, _ = np.histogram2d(x, y, bins=bins, density=True)
+    counts, _, _ = np.histogram2d(x, y, bins=bins)
+    # probabilities of the bins, not densities, so that the result has no units
+    pxy = counts / np.sum(counts)
     px = np.sum(pxy, axis=1)
     py = np.sum(pxy, axis=0)
 
